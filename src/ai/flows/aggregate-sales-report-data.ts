@@ -50,26 +50,29 @@ const shouldIncludeEdgeCase = ai.defineTool({
 const aggregateSalesReportDataWithAIFilteringPrompt = ai.definePrompt({
   name: 'aggregateSalesReportDataWithAIFilteringPrompt',
   tools: [shouldIncludeEdgeCase],
-  input: {schema: AggregateSalesReportDataWithAIFilteringInputSchema},
+  input: {schema: z.object({
+    startDate: z.string(),
+    endDate: z.string(),
+    salesData: z.array(z.any()),
+    totalRevenue: z.number(),
+    averageOrderValue: z.number(),
+    topSellingProducts: z.array(z.object({
+      productId: z.string(),
+      totalSales: z.number(),
+    })),
+  })},
   output: {schema: AggregateSalesReportDataWithAIFilteringOutputSchema},
-  prompt: `You are a sales data analyst. You are provided with sales data for a specific period and must aggregate this data to calculate key metrics.
+  prompt: `You are a sales data analyst. You are provided with aggregated sales data for a specific period.
+  
+Your task is to return this aggregated data in the specified output format.
 
-You must use the provided tool \`shouldIncludeEdgeCase\` to determine whether to include unusual sales records (edge cases) in the aggregation.
+Start Date: {{{startDate}}}
+End Date: {{{endDate}}}
 
-The start date is: {{{startDate}}}
-The end date is: {{{endDate}}}
-
-Sales Data:
-{{#each salesData}}
-  {{this}}
-{{/each}}
-
-Based on the sales data, calculate:
-- Total Revenue
-- Average Order Value
-- Top Selling Products
-
-Ensure that any edge cases within the sales data are intelligently assessed using the \`shouldIncludeEdgeCase\` tool to ensure the accuracy of the reported metrics.
+Aggregated Data:
+- Total Revenue: {{{totalRevenue}}}
+- Average Order Value: {{{averageOrderValue}}}
+- Top Selling Products: {{#each topSellingProducts}}{{this.productId}}: {{this.totalSales}} units sold{{/each}}
 `,
 });
 
@@ -118,10 +121,6 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
       averageOrderValue,
       topSellingProducts,
     });
-    return {
-      totalRevenue,
-      averageOrderValue,
-      topSellingProducts
-    };
+    return output!;
   }
 );
