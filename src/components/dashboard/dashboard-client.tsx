@@ -37,7 +37,6 @@ import { TopProductsTable } from './top-products-table';
 import { useToast } from '@/hooks/use-toast';
 import { KpiCard } from './kpi-card';
 import { SalesPieChart } from './sales-pie-chart';
-import { TopCustomersTable } from './top-customers-table';
 
 export function DashboardClient() {
   const [isPending, startTransition] = useTransition();
@@ -225,16 +224,6 @@ export function DashboardClient() {
                     </CardHeader>
                     <CardContent>
                         <SalesPieChart data={data?.salesByCategory || []} nameKey="category" dataKey="totalSales" isLoading={isPending} />
-                    </CardContent>
-                </Card>
-            </div>
-            <div className="mt-8">
-                 <Card>
-                    <CardHeader>
-                        <CardTitle>Top Customers</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <TopCustomersTable data={data?.topCustomers || []} isLoading={isPending} />
                     </CardContent>
                 </Card>
             </div>

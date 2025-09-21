@@ -49,6 +49,12 @@ export type Customer = {
   type: 'Individual' | 'Business';
 };
 
+export type TopCustomer = {
+    customerId: string;
+    name: string;
+    totalRevenue: number;
+};
+
 export type Sale = {
   id: string;
   productId: string;

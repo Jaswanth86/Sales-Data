@@ -3,7 +3,7 @@
 import { aggregateSalesReportDataWithAIFiltering } from '@/ai/flows/aggregate-sales-report-data';
 import { salesData, products, customers } from '@/lib/data';
 import { reports } from '@/lib/reports-data';
-import type { AnalyticsData, Report, Customer } from '@/lib/types';
+import type { AnalyticsData, Report, Customer, TopCustomer } from '@/lib/types';
 import { z } from 'zod';
 import { format } from 'date-fns';
 
@@ -126,4 +126,29 @@ export async function saveReport(reportData: AnalyticsData, range: { from: Date,
 
 export async function getCustomers(): Promise<Customer[]> {
     return Promise.resolve(customers);
+}
+
+export async function getTopCustomers(): Promise<TopCustomer[]> {
+    const customerRevenue: { [customerId: string]: number } = {};
+    for (const sale of salesData) {
+        if (customerRevenue[sale.customerId]) {
+            customerRevenue[sale.customerId] += sale.revenue;
+        } else {
+            customerRevenue[sale.customerId] = sale.revenue;
+        }
+    }
+
+    const topCustomersWithNames = Object.entries(customerRevenue)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 5)
+        .map(([customerId, totalRevenue]) => {
+            const customerInfo = customers.find(cust => cust.id === customerId);
+            return {
+                customerId,
+                name: customerInfo?.name || 'Unknown Customer',
+                totalRevenue,
+            };
+        });
+
+    return Promise.resolve(topCustomersWithNames);
 }

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   ShoppingBag,
   History,
+  Star,
 } from 'lucide-react';
 import {
   SidebarProvider,
@@ -21,27 +22,33 @@ import {
 } from '@/components/ui/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getCustomers } from '@/app/actions';
-import type { Customer } from '@/lib/types';
+import { getCustomers, getTopCustomers } from '@/app/actions';
+import type { Customer, TopCustomer } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '../ui/skeleton';
 import { Badge } from '../ui/badge';
+import { TopCustomersTable } from '../dashboard/top-customers-table';
 
 export function CustomersClient() {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [topCustomers, setTopCustomers] = useState<TopCustomer[]>([]);
 
   useEffect(() => {
     startTransition(async () => {
       try {
-        const fetchedCustomers = await getCustomers();
+        const [fetchedCustomers, fetchedTopCustomers] = await Promise.all([
+            getCustomers(),
+            getTopCustomers()
+        ]);
         setCustomers(fetchedCustomers);
+        setTopCustomers(fetchedTopCustomers);
       } catch (error) {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'Failed to load customers.',
+          description: 'Failed to load customer data.',
         });
       }
     });
@@ -93,8 +100,8 @@ export function CustomersClient() {
               <h1 className="font-semibold text-lg">Customers</h1>
             </div>
           </header>
-          <main className="flex-1 p-4 md:p-8 overflow-auto">
-            <Card>
+          <main className="flex-1 p-4 md:p-8 overflow-auto grid gap-8 md:grid-cols-3">
+            <Card className="md:col-span-2">
                 <CardHeader>
                     <CardTitle>All Customers</CardTitle>
                 </CardHeader>
@@ -111,7 +118,9 @@ export function CustomersClient() {
                            {isPending ? (
                                 [...Array(5)].map((_, i) => (
                                     <TableRow key={i}>
-                                        <TableCell colSpan={3}><Skeleton className="h-8 w-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                                        <TableCell><Skeleton className="h-5 w-16" /></TableCell>
+                                        <TableCell><Skeleton className="h-5 w-20" /></TableCell>
                                     </TableRow>
                                 ))
                             ) : customers.length > 0 ? (
@@ -135,6 +144,17 @@ export function CustomersClient() {
                             )}
                         </TableBody>
                     </Table>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Star className="h-5 w-5 text-yellow-400" />
+                        Top Customers (All Time)
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <TopCustomersTable data={topCustomers} isLoading={isPending} />
                 </CardContent>
             </Card>
           </main>
