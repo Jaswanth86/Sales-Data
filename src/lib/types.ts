@@ -7,6 +7,11 @@ export type AnalyticsData = {
     totalSales: number;
     name: string;
   }[];
+  topCustomers: {
+    customerId: string;
+    totalRevenue: number;
+    name: string;
+  }[];
   salesByDay: {
     date: string;
     revenue: number;

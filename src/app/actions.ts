@@ -31,6 +31,7 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
       averageOrderValue: 0,
       totalCustomers: 0,
       topSellingProducts: [],
+      topCustomers: [],
       salesByDay: [],
       salesByRegion: [],
       salesByCategory: [],
@@ -64,6 +65,14 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
             name: productInfo?.name || 'Unknown Product',
         };
     });
+    
+    const topCustomersWithNames = analytics.topCustomers.map(c => {
+        const customerInfo = customers.find(cust => cust.id === c.customerId);
+        return {
+            ...c,
+            name: customerInfo?.name || 'Unknown Customer',
+        };
+    });
 
     const salesByDayMap = filteredSales.reduce((acc, sale) => {
         const day = format(new Date(sale.date), 'yyyy-MM-dd');
@@ -85,6 +94,7 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
       averageOrderValue: analytics.averageOrderValue,
       totalCustomers: analytics.totalCustomers,
       topSellingProducts: topProductsWithNames,
+      topCustomers: topCustomersWithNames,
       salesByDay: formattedSalesByDay,
       salesByRegion: analytics.salesByRegion,
       salesByCategory: analytics.salesByCategory,

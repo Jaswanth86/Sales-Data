@@ -26,6 +26,10 @@ const AggregateSalesReportDataWithAIFilteringOutputSchema = z.object({
     productId: z.string(),
     totalSales: z.number(),
   })).describe('The top selling products for the specified period.'),
+  topCustomers: z.array(z.object({
+    customerId: z.string(),
+    totalRevenue: z.number(),
+  })).describe('The top customers by revenue for the specified period.'),
   salesByRegion: z.array(z.object({
     region: z.string(),
     totalSales: z.number(),
@@ -70,6 +74,10 @@ const aggregateSalesReportDataWithAIFilteringPrompt = ai.definePrompt({
       productId: z.string(),
       totalSales: z.number(),
     })),
+    topCustomers: z.array(z.object({
+        customerId: z.string(),
+        totalRevenue: z.number(),
+    })),
     salesByRegion: z.array(z.object({
       region: z.string(),
       totalSales: z.number(),
@@ -92,6 +100,7 @@ Aggregated Data:
 - Average Order Value: {{{averageOrderValue}}}
 - Total Customers: {{{totalCustomers}}}
 - Top Selling Products: {{#each topSellingProducts}}{{this.productId}}: {{this.totalSales}} units sold{{/each}}
+- Top Customers: {{#each topCustomers}}{{this.customerId}}: {{this.totalRevenue}} total spending{{/each}}
 - Sales by Region: {{#each salesByRegion}}{{this.region}}: {{this.totalSales}} units sold{{/each}}
 - Sales by Category: {{#each salesByCategory}}{{this.category}}: {{this.totalSales}} units sold{{/each}}
 `,
@@ -110,6 +119,7 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
     const customerIds = new Set<string>();
     const salesByRegion: {[region: string]: number} = {};
     const salesByCategory: {[category: string]: number} = {};
+    const customerRevenue: {[customerId: string]: number} = {};
 
     for (const record of input.salesData) {
       const include = await shouldIncludeEdgeCase({
@@ -139,6 +149,12 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
         } else {
             salesByCategory[record.productCategory] = record.quantity;
         }
+        
+        if (customerRevenue[record.customerId]) {
+            customerRevenue[record.customerId] += record.revenue;
+        } else {
+            customerRevenue[record.customerId] = record.revenue;
+        }
       }
     }
 
@@ -152,6 +168,14 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
         productId,
         totalSales,
       }));
+
+    const topCustomers = Object.entries(customerRevenue)
+        .sort(([, a], [, b]) => b - a)
+        .slice(0, 5)
+        .map(([customerId, totalRevenue]) => ({
+            customerId,
+            totalRevenue,
+        }));
 
     const formattedSalesByRegion = Object.entries(salesByRegion).map(([region, totalSales]) => ({
         region,
@@ -170,6 +194,7 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
       averageOrderValue,
       totalCustomers,
       topSellingProducts,
+      topCustomers,
       salesByRegion: formattedSalesByRegion,
       salesByCategory: formattedSalesByCategory,
     });
