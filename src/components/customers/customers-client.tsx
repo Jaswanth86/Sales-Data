@@ -28,6 +28,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '../ui/skeleton';
 import { Badge } from '../ui/badge';
 import { TopCustomersTable } from '../dashboard/top-customers-table';
+import { cn } from '@/lib/utils';
 
 export function CustomersClient() {
   const [isPending, startTransition] = useTransition();
@@ -100,8 +101,8 @@ export function CustomersClient() {
               <h1 className="font-semibold text-lg">Customers</h1>
             </div>
           </header>
-          <main className="flex-1 p-4 md:p-8 overflow-auto grid gap-8 md:grid-cols-3">
-            <Card className="md:col-span-2">
+          <main className={cn("flex-1 p-4 md:p-8 overflow-auto grid gap-8 md:grid-cols-3", !isPending && "animate-in fade-in-0 slide-in-from-top-4 duration-500")}>
+            <Card className="md:col-span-2 shadow-sm">
                 <CardHeader>
                     <CardTitle>All Customers</CardTitle>
                 </CardHeader>
@@ -146,7 +147,7 @@ export function CustomersClient() {
                     </Table>
                 </CardContent>
             </Card>
-            <Card>
+            <Card className="shadow-sm">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Star className="h-5 w-5 text-yellow-400" />

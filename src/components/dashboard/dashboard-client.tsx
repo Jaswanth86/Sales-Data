@@ -37,7 +37,6 @@ import { TopProductsTable } from './top-products-table';
 import { useToast } from '@/hooks/use-toast';
 import { KpiCard } from './kpi-card';
 import { SalesPieChart } from './sales-pie-chart';
-import { TopCustomersTable } from './top-customers-table';
 import { cn } from '@/lib/utils';
 
 export function DashboardClient() {
@@ -188,7 +187,7 @@ export function DashboardClient() {
             </div>
 
             <div className={cn("mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-7", !isPending && "animate-in fade-in-0 slide-in-from-top-4 duration-700")}>
-                <Card className="lg:col-span-4">
+                <Card className="lg:col-span-4 shadow-sm">
                     <CardHeader>
                         <CardTitle>Sales Overview</CardTitle>
                     </CardHeader>
@@ -196,7 +195,7 @@ export function DashboardClient() {
                         <SalesChart data={data?.salesByDay || []} isLoading={isPending} />
                     </CardContent>
                 </Card>
-                <Card className="lg:col-span-3">
+                <Card className="lg:col-span-3 shadow-sm">
                     <CardHeader>
                         <CardTitle>Top Selling Products</CardTitle>
                     </CardHeader>
@@ -206,7 +205,7 @@ export function DashboardClient() {
                 </Card>
             </div>
             <div className={cn("mt-8 grid gap-8 md:grid-cols-2", !isPending && "animate-in fade-in-0 slide-in-from-top-4 duration-900")}>
-                <Card>
+                <Card className="shadow-sm">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <Map className="h-5 w-5" />
@@ -217,7 +216,7 @@ export function DashboardClient() {
                         <SalesPieChart data={data?.salesByRegion || []} nameKey="region" dataKey="totalSales" isLoading={isPending} />
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="shadow-sm">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <ClipboardList className="h-5 w-5" />
