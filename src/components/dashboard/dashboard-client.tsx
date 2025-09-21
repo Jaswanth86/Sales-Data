@@ -9,8 +9,10 @@ import {
   Printer,
   ShoppingBag,
   Users,
-  LayoutDashboard
+  LayoutDashboard,
+  History
 } from 'lucide-react';
+import Link from 'next/link';
 
 import {
   SidebarProvider,
@@ -75,17 +77,29 @@ export function DashboardClient() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton isActive>
-                <LayoutDashboard className="h-4 w-4" />
-                Dashboard
-              </SidebarMenuButton>
+             <SidebarMenuItem>
+                <Link href="/dashboard" className="w-full">
+                    <SidebarMenuButton isActive>
+                        <LayoutDashboard className="h-4 w-4" />
+                        Dashboard
+                    </SidebarMenuButton>
+                </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton>
-                <Users className="h-4 w-4" />
-                Customers
-              </SidebarMenuButton>
+                <Link href="/customers" className="w-full">
+                    <SidebarMenuButton>
+                        <Users className="h-4 w-4" />
+                        Customers
+                    </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <Link href="/reports" className="w-full">
+                    <SidebarMenuButton>
+                        <History className="h-4 w-4" />
+                        Reports History
+                    </SidebarMenuButton>
+                </Link>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
