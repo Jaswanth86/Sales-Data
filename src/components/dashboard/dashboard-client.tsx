@@ -37,6 +37,8 @@ import { TopProductsTable } from './top-products-table';
 import { useToast } from '@/hooks/use-toast';
 import { KpiCard } from './kpi-card';
 import { SalesPieChart } from './sales-pie-chart';
+import { TopCustomersTable } from './top-customers-table';
+import { cn } from '@/lib/utils';
 
 export function DashboardClient() {
   const [isPending, startTransition] = useTransition();
@@ -150,7 +152,7 @@ export function DashboardClient() {
           </header>
 
           <main id="print-area" className="flex-1 p-4 md:p-8 overflow-auto">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className={cn("grid gap-4 md:grid-cols-2 lg:grid-cols-4", !isPending && "animate-in fade-in-0 slide-in-from-top-4 duration-500")}>
               <KpiCard
                 title="Total Revenue"
                 value={`$${(data?.totalRevenue || 0).toLocaleString('en-US', {
@@ -185,7 +187,7 @@ export function DashboardClient() {
               />
             </div>
 
-            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-7">
+            <div className={cn("mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-7", !isPending && "animate-in fade-in-0 slide-in-from-top-4 duration-700")}>
                 <Card className="lg:col-span-4">
                     <CardHeader>
                         <CardTitle>Sales Overview</CardTitle>
@@ -203,7 +205,7 @@ export function DashboardClient() {
                     </CardContent>
                 </Card>
             </div>
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
+            <div className={cn("mt-8 grid gap-8 md:grid-cols-2", !isPending && "animate-in fade-in-0 slide-in-from-top-4 duration-900")}>
                 <Card>
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
