@@ -1,8 +1,9 @@
 'use server';
 
 import { aggregateSalesReportDataWithAIFiltering } from '@/ai/flows/aggregate-sales-report-data';
-import { salesData, products } from '@/lib/data';
-import type { AnalyticsData } from '@/lib/types';
+import { salesData, products, customers } from '@/lib/data';
+import { reports } from '@/lib/reports-data';
+import type { AnalyticsData, Report, Customer } from '@/lib/types';
 import { z } from 'zod';
 import { format } from 'date-fns';
 
@@ -75,4 +76,27 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
     console.error("AI aggregation failed:", error);
     throw new Error("Failed to generate analytics data.");
   }
+}
+
+export async function getReports(): Promise<Report[]> {
+    // Return a copy to avoid mutation
+    return Promise.resolve([...reports].sort((a, b) => new Date(b.generatedAt).getTime() - new Date(a.generatedAt).getTime()));
+}
+
+export async function saveReport(reportData: AnalyticsData, range: { from: Date, to: Date }): Promise<Report> {
+    const newReport: Report = {
+        id: `rep_${Date.now()}`,
+        generatedAt: new Date(),
+        dateRange: { from: range.from, to: range.to },
+        totalRevenue: reportData.totalRevenue,
+        averageOrderValue: reportData.averageOrderValue,
+        topSellingProduct: reportData.topSellingProducts[0]?.name || 'N/A',
+    };
+    reports.unshift(newReport); // Add to the beginning of the array
+    return Promise.resolve(newReport);
+}
+
+
+export async function getCustomers(): Promise<Customer[]> {
+    return Promise.resolve(customers);
 }

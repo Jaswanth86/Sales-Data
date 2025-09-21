@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
   Users,
@@ -20,8 +20,33 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { getCustomers } from '@/app/actions';
+import type { Customer } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '../ui/skeleton';
+import { Badge } from '../ui/badge';
 
 export function CustomersClient() {
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
+  const [customers, setCustomers] = useState<Customer[]>([]);
+
+  useEffect(() => {
+    startTransition(async () => {
+      try {
+        const fetchedCustomers = await getCustomers();
+        setCustomers(fetchedCustomers);
+      } catch (error) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Failed to load customers.',
+        });
+      }
+    });
+  }, [toast]);
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -71,10 +96,45 @@ export function CustomersClient() {
           <main className="flex-1 p-4 md:p-8 overflow-auto">
             <Card>
                 <CardHeader>
-                    <CardTitle>Customers</CardTitle>
+                    <CardTitle>All Customers</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p>Customer data will be displayed here.</p>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Region</TableHead>
+                                <TableHead>Type</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                           {isPending ? (
+                                [...Array(5)].map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell colSpan={3}><Skeleton className="h-8 w-full" /></TableCell>
+                                    </TableRow>
+                                ))
+                            ) : customers.length > 0 ? (
+                                customers.map(customer => (
+                                    <TableRow key={customer.id}>
+                                        <TableCell className="font-medium">{customer.name}</TableCell>
+                                        <TableCell>{customer.region}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={customer.type === 'Business' ? 'default' : 'secondary'}>
+                                                {customer.type}
+                                            </Badge>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={3} className="h-24 text-center">
+                                        No customers found.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
           </main>

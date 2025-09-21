@@ -11,3 +11,35 @@ export type AnalyticsData = {
     revenue: number;
   }[];
 };
+
+export type Report = {
+  id: string;
+  generatedAt: Date;
+  dateRange: { from: Date; to: Date };
+  totalRevenue: number;
+  averageOrderValue: number;
+  topSellingProduct: string;
+};
+
+export type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+};
+
+export type Customer = {
+  id: string;
+  name: string;
+  region: string;
+  type: 'Individual' | 'Business';
+};
+
+export type Sale = {
+  id: string;
+  productId: string;
+  customerId: string;
+  date: Date;
+  quantity: number;
+  revenue: number;
+};

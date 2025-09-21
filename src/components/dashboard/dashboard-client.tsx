@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getAnalyticsData } from '@/app/actions';
+import { getAnalyticsData, saveReport } from '@/app/actions';
 import { DateRangePicker } from './date-range-picker';
 import type { AnalyticsData } from '@/lib/types';
 import { SalesChart } from './sales-chart';
@@ -37,6 +37,7 @@ import { KpiCard } from './kpi-card';
 
 export function DashboardClient() {
   const [isPending, startTransition] = useTransition();
+  const [isSaving, startSavingTransition] = useTransition();
   const { toast } = useToast();
   const [date, setDate] = useState<DateRange | undefined>({
     from: subDays(new Date(), 29),
@@ -62,8 +63,33 @@ export function DashboardClient() {
     }
   }, [date, toast]);
   
-  const handlePrint = () => {
-    window.print();
+  const handleGenerateReport = () => {
+    if (data && date?.from && date?.to) {
+        startSavingTransition(async () => {
+            try {
+                await saveReport(data, { from: date.from!, to: date.to! });
+                toast({
+                    title: 'Report Saved',
+                    description: 'The current dashboard view has been saved to the reports history.',
+                });
+                // Also trigger print
+                setTimeout(() => window.print(), 300);
+            } catch (error) {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Error',
+                    description: 'Failed to save the report.',
+                });
+                console.error(error);
+            }
+        });
+    } else {
+        toast({
+            variant: 'destructive',
+            title: 'No data',
+            description: 'Cannot generate a report without data.',
+        });
+    }
   };
 
   return (
@@ -113,7 +139,7 @@ export function DashboardClient() {
             </div>
             <div className="flex items-center gap-4">
                 <DateRangePicker date={date} setDate={setDate} />
-                <Button variant="outline" size="icon" onClick={handlePrint}>
+                <Button variant="outline" size="icon" onClick={handleGenerateReport} disabled={isSaving}>
                     <Printer className="h-4 w-4" />
                     <span className="sr-only">Generate Report</span>
                 </Button>

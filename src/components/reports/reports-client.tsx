@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import {
   History,
@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Users,
 } from 'lucide-react';
+import { format } from 'date-fns';
 import {
   SidebarProvider,
   Sidebar,
@@ -20,8 +21,32 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { getReports } from '@/app/actions';
+import type { Report } from '@/lib/types';
+import { useToast } from '@/hooks/use-toast';
+import { Skeleton } from '../ui/skeleton';
 
 export function ReportsClient() {
+  const [isPending, startTransition] = useTransition();
+  const { toast } = useToast();
+  const [reports, setReports] = useState<Report[]>([]);
+
+  useEffect(() => {
+    startTransition(async () => {
+      try {
+        const fetchedReports = await getReports();
+        setReports(fetchedReports);
+      } catch (error) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Failed to load reports history.',
+        });
+      }
+    });
+  }, [toast]);
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -74,7 +99,42 @@ export function ReportsClient() {
                     <CardTitle>Previously Generated Reports</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p>A table of historical reports will be displayed here.</p>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Date Generated</TableHead>
+                                <TableHead>Date Range</TableHead>
+                                <TableHead>Total Revenue</TableHead>
+                                <TableHead>Avg. Order Value</TableHead>
+                                <TableHead>Top Product</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {isPending ? (
+                                [...Array(5)].map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell colSpan={5}><Skeleton className="h-8 w-full" /></TableCell>
+                                    </TableRow>
+                                ))
+                            ) : reports.length > 0 ? (
+                                reports.map(report => (
+                                    <TableRow key={report.id}>
+                                        <TableCell>{format(new Date(report.generatedAt), 'PPP p')}</TableCell>
+                                        <TableCell>{`${format(new Date(report.dateRange.from), 'P')} - ${format(new Date(report.dateRange.to), 'P')}`}</TableCell>
+                                        <TableCell>${report.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                                        <TableCell>${report.averageOrderValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
+                                        <TableCell>{report.topSellingProduct}</TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="h-24 text-center">
+                                        No reports generated yet.
+                                    </TableCell>
+                                </TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
           </main>
