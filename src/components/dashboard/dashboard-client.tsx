@@ -175,7 +175,7 @@ export function DashboardClient() {
               />
                <KpiCard
                 title="Total Customers"
-                value="5"
+                value={(data?.totalCustomers || 0).toLocaleString('en-US')}
                 icon={Users}
                 change="in selected period"
                 isLoading={isPending}

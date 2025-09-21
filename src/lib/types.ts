@@ -1,6 +1,7 @@
 export type AnalyticsData = {
   totalRevenue: number;
   averageOrderValue: number;
+  totalCustomers: number;
   topSellingProducts: {
     productId: string;
     totalSales: number;

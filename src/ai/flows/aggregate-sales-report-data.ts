@@ -21,6 +21,7 @@ export type AggregateSalesReportDataWithAIFilteringInput = z.infer<typeof Aggreg
 const AggregateSalesReportDataWithAIFilteringOutputSchema = z.object({
   totalRevenue: z.number().describe('The total revenue for the specified period.'),
   averageOrderValue: z.number().describe('The average order value for the specified period.'),
+  totalCustomers: z.number().describe('The total number of unique customers for the specified period.'),
   topSellingProducts: z.array(z.object({
     productId: z.string(),
     totalSales: z.number(),
@@ -56,6 +57,7 @@ const aggregateSalesReportDataWithAIFilteringPrompt = ai.definePrompt({
     salesData: z.array(z.any()),
     totalRevenue: z.number(),
     averageOrderValue: z.number(),
+    totalCustomers: z.number(),
     topSellingProducts: z.array(z.object({
       productId: z.string(),
       totalSales: z.number(),
@@ -72,6 +74,7 @@ End Date: {{{endDate}}}
 Aggregated Data:
 - Total Revenue: {{{totalRevenue}}}
 - Average Order Value: {{{averageOrderValue}}}
+- Total Customers: {{{totalCustomers}}}
 - Top Selling Products: {{#each topSellingProducts}}{{this.productId}}: {{this.totalSales}} units sold{{/each}}
 `,
 });
@@ -86,6 +89,7 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
     let totalRevenue = 0;
     const orderValues: number[] = [];
     const productSales: {[productId: string]: number} = {};
+    const customerIds = new Set<string>();
 
     for (const record of input.salesData) {
       const include = await shouldIncludeEdgeCase({
@@ -96,6 +100,7 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
       if (include) {
         totalRevenue += record.revenue;
         orderValues.push(record.revenue);
+        customerIds.add(record.customerId);
 
         if (productSales[record.productId]) {
           productSales[record.productId] += record.quantity;
@@ -106,6 +111,7 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
     }
 
     const averageOrderValue = orderValues.length > 0 ? totalRevenue / orderValues.length : 0;
+    const totalCustomers = customerIds.size;
 
     const topSellingProducts = Object.entries(productSales)
       .sort(([, a], [, b]) => b - a)
@@ -119,6 +125,7 @@ const aggregateSalesReportDataWithAIFilteringFlow = ai.defineFlow(
       ...input,
       totalRevenue,
       averageOrderValue,
+      totalCustomers,
       topSellingProducts,
     });
     return output!;

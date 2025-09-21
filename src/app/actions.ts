@@ -29,6 +29,7 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
     return {
       totalRevenue: 0,
       averageOrderValue: 0,
+      totalCustomers: 0,
       topSellingProducts: [],
       salesByDay: [],
     };
@@ -69,6 +70,7 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
     return {
       totalRevenue: analytics.totalRevenue,
       averageOrderValue: analytics.averageOrderValue,
+      totalCustomers: analytics.totalCustomers,
       topSellingProducts: topProductsWithNames,
       salesByDay: formattedSalesByDay,
     };
