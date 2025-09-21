@@ -11,6 +11,14 @@ export type AnalyticsData = {
     date: string;
     revenue: number;
   }[];
+  salesByRegion: {
+    region: string;
+    totalSales: number;
+  }[];
+  salesByCategory: {
+    category: string;
+    totalSales: number;
+  }[];
 };
 
 export type Report = {

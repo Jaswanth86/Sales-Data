@@ -10,7 +10,9 @@ import {
   ShoppingBag,
   Users,
   LayoutDashboard,
-  History
+  History,
+  Map,
+  ClipboardList
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -34,6 +36,7 @@ import { SalesChart } from './sales-chart';
 import { TopProductsTable } from './top-products-table';
 import { useToast } from '@/hooks/use-toast';
 import { KpiCard } from './kpi-card';
+import { SalesPieChart } from './sales-pie-chart';
 
 export function DashboardClient() {
   const [isPending, startTransition] = useTransition();
@@ -197,6 +200,30 @@ export function DashboardClient() {
                     </CardHeader>
                     <CardContent>
                         <TopProductsTable data={data?.topSellingProducts || []} isLoading={isPending} />
+                    </CardContent>
+                </Card>
+            </div>
+            <div className="mt-8 grid gap-8 md:grid-cols-2">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <Map className="h-5 w-5" />
+                            Sales by Region
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <SalesPieChart data={data?.salesByRegion || []} nameKey="region" dataKey="totalSales" isLoading={isPending} />
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2">
+                            <ClipboardList className="h-5 w-5" />
+                            Sales by Category
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <SalesPieChart data={data?.salesByCategory || []} nameKey="category" dataKey="totalSales" isLoading={isPending} />
                     </CardContent>
                 </Card>
             </div>

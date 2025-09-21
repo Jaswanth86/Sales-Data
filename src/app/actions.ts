@@ -32,13 +32,26 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
       totalCustomers: 0,
       topSellingProducts: [],
       salesByDay: [],
+      salesByRegion: [],
+      salesByCategory: [],
     };
   }
+
+  const salesWithDetails = filteredSales.map(s => {
+    const product = products.find(p => p.id === s.productId);
+    const customer = customers.find(c => c.id === s.customerId);
+    return {
+      ...s,
+      date: s.date.toISOString(),
+      productCategory: product?.category || 'Unknown',
+      customerRegion: customer?.region || 'Unknown',
+    };
+  });
 
   const aiInput = {
     startDate: from.toISOString(),
     endDate: to.toISOString(),
-    salesData: filteredSales.map(s => ({...s, date: s.date.toISOString()})),
+    salesData: salesWithDetails,
   };
 
   try {
@@ -73,6 +86,8 @@ export async function getAnalyticsData(range: { from: Date; to: Date }): Promise
       totalCustomers: analytics.totalCustomers,
       topSellingProducts: topProductsWithNames,
       salesByDay: formattedSalesByDay,
+      salesByRegion: analytics.salesByRegion,
+      salesByCategory: analytics.salesByCategory,
     };
   } catch (error) {
     console.error("AI aggregation failed:", error);
